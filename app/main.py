@@ -47,6 +47,9 @@ def get_module(module_id: int):
     return {"id": row[0], "nombre": row[1], "estado": "Disponible para consulta"}
 
 
-    # Prueba temporal de vulnerabilidad para SonarQube
-def prueba_insegura(x: str):
-    return eval(x)
+  # Prueba temporal de seguridad para SonarQube
+from flask import request
+
+def prueba_insegura():
+    operation = request.args.get("operation")
+    return eval(operation)
