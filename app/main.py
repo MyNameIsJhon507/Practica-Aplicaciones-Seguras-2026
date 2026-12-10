@@ -45,3 +45,8 @@ def get_module(module_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Módulo inexistente")
     return {"id": row[0], "nombre": row[1], "estado": "Disponible para consulta"}
+
+
+    # Prueba temporal de vulnerabilidad para SonarQube
+def prueba_insegura(x: str):
+    return eval(x)

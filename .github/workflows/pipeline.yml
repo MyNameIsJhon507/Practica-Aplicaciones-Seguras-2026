@@ -1,4 +1,4 @@
-name: Build
+name: Pipeline seguro
 on:
   push:
     branches:
@@ -9,8 +9,8 @@ permissions:
   contents: read
   pull-requests: read
 jobs:
-  sonarqube:
-    name: SonarQube
+  sast:
+    name: sast
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -26,3 +26,6 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: -Dsonar.qualitygate.wait=true
