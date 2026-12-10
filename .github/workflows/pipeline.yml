@@ -42,7 +42,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/repo" \
             zricethezav/gitleaks:v8.24.3 \
-            git /repo --redact --exit-code 1
+            git /repo --redact=100 --verbose --exit-code 1
 
   sca:
     name: sca
