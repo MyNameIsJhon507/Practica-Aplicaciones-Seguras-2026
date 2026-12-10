@@ -53,3 +53,23 @@ jobs:
         run: python -m pip install pip-audit
       - name: Audit dependencies
         run: pip-audit -r requirements.txt
+
+  container:
+    name: container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - name: Build Docker image
+        run: docker build --pull -t aplicaciones-seguras:ci .
+
+      - name: Trivy Scan
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            aplicaciones-seguras:ci
