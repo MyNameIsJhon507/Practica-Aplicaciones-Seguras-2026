@@ -55,7 +55,7 @@ jobs:
       - name: Audit dependencies
         run: pip-audit -r requirements.txt
 
-   container:
+  container:
     name: container
     runs-on: ubuntu-latest
     steps:
