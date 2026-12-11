@@ -68,12 +68,28 @@ jobs:
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:latest image \
+            aquasec/trivy:0.69.3 image \
             --scanners vuln \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
             --exit-code 1 \
             aplicaciones-seguras:ci
+
+      - name: Generate SBOM
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/output" \
+            aquasec/trivy:0.69.3 image \
+            --format spdx-json \
+            --output /output/sbom.spdx.json \
+            aplicaciones-seguras:ci
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sbom
+          path: sbom.spdx.json
 
       - name: Save Docker image
         run: docker save aplicaciones-seguras:ci -o image.tar
