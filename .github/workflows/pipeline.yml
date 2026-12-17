@@ -23,6 +23,12 @@ jobs:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
+      - name: Ejecutar pruebas y medir cobertura
+        run: |
+          python -m pip install -r requirements.txt coverage==7.10.7
+          python -m coverage run --source=app -m pytest
+          python -m coverage xml -o coverage.xml
+          python -m coverage report
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
