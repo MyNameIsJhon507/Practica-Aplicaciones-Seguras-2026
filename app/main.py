@@ -1,8 +1,32 @@
+import logging
+from pydantic import BaseModel, SecretStr
 import sqlite3
 #Solo para comprobar que funciona el action 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 
 app = FastAPI(title="Aplicaciones Seguras UTP")
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+
+    csp = "default-src 'self'"
+    if request.url.path == "/docs":
+        csp += (
+            "; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net"
+            "; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net"
+            "; img-src 'self' data: https://fastapi.tiangolo.com"
+        )
+
+    response.headers["Content-Security-Policy"] = csp
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000"
+
+    return response
 
 # Esto es un comnetario de prueba para subir a github
 def build_catalog():
@@ -45,5 +69,29 @@ def get_module(module_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Módulo inexistente")
     return {"id": row[0], "nombre": row[1], "estado": "Disponible para consulta"}
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s"
+)
+
+log = logging.getLogger("seguridad")
+
+
+class LoginAttempt(BaseModel):
+    usuario: str
+    password: SecretStr
+
+
+@app.post("/login")
+def login(datos: LoginAttempt):
+    log.warning(
+        "login_fallido usuario=%r ruta=%s",
+        datos.usuario,
+        "/login"
+    )
+    raise HTTPException(
+        status_code=401,
+        detail="Credenciales invalidas"
+    )
 
 
