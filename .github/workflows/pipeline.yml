@@ -127,6 +127,14 @@ jobs:
 
       - name: Publish Docker image
         run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker tag aplicaciones-seguras:ci "$IMAGE:${GITHUB_SHA}"
-          docker push "$IMAGE:${GITHUB_SHA}"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker tag aplicaciones-seguras:ci "$IMAGE"
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy to Render
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          IMG_URL=$(jq -rn --arg u "$IMAGE" '$u|@uri')
+          curl -fsS -o /dev/null -X POST "${DEPLOY_HOOK}&imgURL=${IMG_URL}"
