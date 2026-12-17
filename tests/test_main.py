@@ -9,8 +9,7 @@ client = TestClient(app)
 def test_list_modules():
     response = client.get("/modulos")
     assert response.status_code == 200
-    assert [module["id"] for module in response.json()] == [1, 2]
-
+    assert [module["id"] for module in response.json()] == [1, 2, 3]
 
 def test_get_module_matches_catalog():
     response = client.get("/modulos/1")
