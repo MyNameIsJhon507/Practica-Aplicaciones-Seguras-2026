@@ -10,7 +10,7 @@ def build_catalog():
         database.execute("CREATE TABLE modulos (id INTEGER PRIMARY KEY, nombre TEXT)")
         database.executemany(
             "INSERT INTO modulos VALUES (?, ?)",
-            [(1, "Análisis estático"), (2, "Revisión de código")],
+            [(1, "Análisis estático"), (2, "Revisión de código"), (3, "Despliegue seguro")],
         )
         return database
 
