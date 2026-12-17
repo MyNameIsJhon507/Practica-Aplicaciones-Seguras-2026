@@ -1,3 +1,4 @@
+from fastapi.responses import RedirectResponse
 import logging
 from pydantic import BaseModel, SecretStr
 import sqlite3
@@ -5,6 +6,9 @@ import sqlite3
 from fastapi import FastAPI, HTTPException, Request
 
 app = FastAPI(title="Aplicaciones Seguras UTP")
+@app.get("/", include_in_schema=False)
+def inicio():
+    return RedirectResponse(url="/docs", status_code=307)
 
 @app.get("/health")
 def health():

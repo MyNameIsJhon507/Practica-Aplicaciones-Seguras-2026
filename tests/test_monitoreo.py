@@ -35,3 +35,7 @@ def test_login_fallido(caplog):
     assert response.status_code == 401
     assert "login_fallido" in caplog.text
     assert "dato-ficticio" not in caplog.text
+def test_redireccion_inicio():
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
