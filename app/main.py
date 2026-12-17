@@ -84,11 +84,9 @@ class LoginAttempt(BaseModel):
 
 @app.post("/login")
 def login(datos: LoginAttempt):
-        log.warning("login_fallido ruta=/login")
-    )
+    log.warning("login_fallido ruta=/login")
     raise HTTPException(
         status_code=401,
         detail="Credenciales invalidas"
     )
-
 
